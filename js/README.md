@@ -57,7 +57,7 @@ const byFile = await fc.searchProducts(null, { market: "US", image_base64 });
 
 It answers up to 10 listings, cheapest first: listings that match the product in the photo and acceptable equivalent products. It usually answers in about 15 seconds and costs 10 credits, with or without listings. A file is a JPEG, PNG or WebP of 10 MB at most.
 
-A photo you send is shared with the stores and search services Findcheap uses to run the search. A photo sent as `image_base64` is redrawn before it is searched or kept: the data a camera stores in the file beside the picture (where and when it was taken, the device) is removed.
+A photo you send is shared with the stores and search services Findcheap uses to run the search. The stores and search services receive a redrawn copy of a photo sent as `image_base64`, without the data a camera stores in the file beside the picture (where and when it was taken, the device). Findcheap keeps the photo as it was sent.
 
 ## Feedback on a search
 
