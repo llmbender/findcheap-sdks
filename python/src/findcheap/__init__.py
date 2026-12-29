@@ -21,7 +21,9 @@ from .client import (
     ResolveAnswer,
     SearchAnswer,
     SearchEcho,
+    Spec,
     UsefulCard,
+    Variant,
     WrongCard,
     __version__,
 )
@@ -29,5 +31,5 @@ from .client import (
 __all__ = [
     "Findcheap", "FindcheapError", "FindcheapApiError", "FindcheapConnectionError",
     "Card", "CheaperElsewhere", "FeedbackAnswer", "NextStep", "ProductsSearchAnswer", "ProductsSearchEcho", "ReadAnswer", "ResolveAnswer", "SearchAnswer",
-    "SearchEcho", "UsefulCard", "WrongCard", "__version__",
+    "SearchEcho", "Spec", "UsefulCard", "Variant", "WrongCard", "__version__",
 ]

@@ -13,7 +13,7 @@
  * Reference: https://findcheap.ai/developers/docs.md
  */
 
-export const VERSION = "0.4.0";
+export const VERSION = "0.5.0";
 export const DEFAULT_BASE_URL = "https://api.findcheap.ai";
 // Above the API's own walls (a search answers within 60 s, a read within 30),
 // so the API's timeout envelope, not a client cut-off, is what a caller sees.
@@ -98,8 +98,56 @@ export interface SearchAnswer {
   credits_used: number;
 }
 
+/** A line of the product's specifications, or an option of a variant: "Color", "Black". */
+export interface Spec { name: string; value: string }
+
+/** One size, color or other version of the product. Null when it was not found on the page. */
+export interface Variant {
+  /** The values of its options in one line ("Black / Large"). */
+  name: string | null;
+  /** What sets this variant apart, each a name and a value (Color: Black). */
+  options: Spec[];
+  /** In the answer's currency. */
+  price: number | null;
+  /** The store's own number for this variant, and its barcode number. */
+  sku: string | null; gtin: string | null;
+  /** Null when the page does not say. */
+  in_stock: boolean | null;
+  /** This variant's own address, and a photo of it. */
+  url: string | null; image: string | null;
+  /** True for the variant that the answer's own price, sku and gtin are for. */
+  selected: boolean;
+}
+
 export interface ReadAnswer extends Product {
   request_id: string; is_product_page: boolean; reason: string | null;
+  /*
+   * More of the page, in a page read's answer only (a search answer's `product` does not have these fields).
+   * Null, or an empty list, when it was not found on the page.
+   */
+  /** The product's description as the page gives it, at most 10,000 characters. */
+  description?: string | null;
+  /** Where the store files the product, broadest first, such as ["Men", "Shirts"]. */
+  category?: string[];
+  /** The store's own number for the product: the ASIN on Amazon, the item number on Walmart and eBay. */
+  sku?: string | null;
+  /** The barcode number (UPC, EAN or ISBN). */
+  gtin?: string | null;
+  /** The manufacturer's part or model number. */
+  mpn?: string | null;
+  /** The photos in the store's gallery for the product, the main one first, at most 50. */
+  images?: string[];
+  /** The average rating, out of 5. */
+  rating?: number | null;
+  /** How many ratings the average is based on; on Shein, 1000 means at least 1000. */
+  ratings_count?: number | null;
+  condition?: "new" | "open_box" | "refurbished" | "used" | "for_parts" | null;
+  /** The price before a discount, when the page shows one higher than `price`. */
+  list_price?: number | null;
+  /** The specifications as names and values, at most 100. */
+  specs?: Spec[];
+  /** The sizes, colors and other versions, at most 250, each with its price, stock, number, link and photo where found. */
+  variants?: Variant[];
   /** What can be done next: the search for this product ("Find this cheaper"). Empty when the page cannot be searched. */
   next_steps: NextStep[];
   credits_used: number;

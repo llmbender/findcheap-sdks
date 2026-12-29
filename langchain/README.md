@@ -58,7 +58,7 @@ for card in answer["same_product"]:
     print(card["price"], card["currency"], card["retailer"], card["url"] or card["resolve_id"])
 ```
 
-A tool answers what the API answers, untouched: every field is in the reference, https://findcheap.ai/developers/docs.md. A call the API refuses (a page that is not a product page, credits used up, a rate limit) reaches the model as the tool's answer, in the API's own words, so the agent can act on it; it does not stop the agent.
+A tool answers what the API answers, untouched: every field is in the reference, https://findcheap.ai/developers/docs.md. One exception: in `read_product_page`'s answer, each of the `variants` has only its `name`, `price`, `in_stock` and `selected`. A call the API refuses (a page that is not a product page, credits used up, a rate limit) reaches the model as the tool's answer, in the API's own words, so the agent can act on it; it does not stop the agent.
 
 Each tool and the toolkit take `api_key=` (in place of the environment variable), `timeout=` (seconds, for every call) and `base_url=`.
 

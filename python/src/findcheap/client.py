@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Literal, Optional, TypedDict
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 DEFAULT_BASE_URL = "https://api.findcheap.ai"
 # Above the API's own walls (a search answers within 60 s, a read within 30),
@@ -148,6 +148,25 @@ class SearchAnswer(TypedDict):
     credits_used: int
 
 
+class Spec(TypedDict):
+    """A line of the product's specifications, or an option of a variant."""
+    name: str                         # what it is ("Color", "Weight")
+    value: str                        # its value, as the page writes it ("Black", "4.2 lb")
+
+
+class Variant(TypedDict):
+    """One size, color or other version of the product."""
+    name: Optional[str]               # the values of its options in one line ("Black / Large")
+    options: List[Spec]               # what sets this variant apart, each a name and a value (Color: Black)
+    price: Optional[float]            # in the answer's currency
+    sku: Optional[str]                # the store's own number for this variant
+    gtin: Optional[str]               # this variant's barcode number
+    in_stock: Optional[bool]          # None when the page does not say
+    url: Optional[str]                # this variant's own address, None when it has none
+    image: Optional[str]              # a photo of this variant
+    selected: bool                    # True for the variant that the answer's own price, sku and gtin are for
+
+
 class ReadAnswer(TypedDict):
     request_id: str
     is_product_page: bool
@@ -168,6 +187,20 @@ class ReadAnswer(TypedDict):
     returns_accepted: Optional[bool]
     return_days: Optional[int]
     return_shipping_paid_by: Optional[str]
+    # More of the page, in a page read's answer only (a search answer's `product` does not have these
+    # fields). None, or an empty list, when it was not found on the page.
+    description: Optional[str]        # as the page gives it, at most 10,000 characters
+    category: List[str]               # where the store files the product, broadest first, such as ["Men", "Shirts"]
+    sku: Optional[str]                # the store's own number: the ASIN on Amazon, the item number on Walmart and eBay
+    gtin: Optional[str]               # the barcode number (UPC, EAN or ISBN)
+    mpn: Optional[str]                # the manufacturer's part or model number
+    images: List[str]                 # the photos in the store's gallery, the main one first, at most 50
+    rating: Optional[float]           # the average rating, out of 5
+    ratings_count: Optional[int]      # how many ratings the average is based on; on Shein, 1000 means at least 1000
+    condition: Optional[str]          # "new", "open_box", "refurbished", "used" or "for_parts"
+    list_price: Optional[float]       # the price before a discount, when the page shows one higher than `price`
+    specs: List[Spec]                 # names and values, at most 100
+    variants: List[Variant]           # the sizes, colors and other versions, at most 250
     reason: Optional[str]
     next_steps: List[NextStep]        # the search for this product ("Find this cheaper"); empty when the page cannot be searched
     credits_used: int

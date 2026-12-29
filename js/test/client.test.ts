@@ -12,7 +12,10 @@ const SEARCH = { request_id: "r-1", search: { url: "https://shop.example.com/p/1
   similar_products: [], page_is_cheapest: false,
   next_steps: [{ label: "Find pre-owned", tool: "find_cheaper", arguments: { url: "https://shop.example.com/p/1", market: "US", condition: "used" }, choose: null }],
   credits_used: 10 };
-const READ = { request_id: "r-2", is_product_page: true, url: "https://shop.example.com/p/1", market: "US", title: "Kettle", image: null, price: 29.99, currency: "USD", brand: "Acme", in_stock: true, retailer: "eBay", coupon: "$5 coupon", promo_code: "SHOPNOW15", shipping_cost: 7.36, returns_accepted: true, return_days: 30, return_shipping_paid_by: "seller", reason: null, credits_used: 1 };
+const READ = { request_id: "r-2", is_product_page: true, url: "https://shop.example.com/p/1", market: "US", title: "Kettle", image: null, price: 29.99, currency: "USD", brand: "Acme", in_stock: true, retailer: "eBay", coupon: "$5 coupon", promo_code: "SHOPNOW15", shipping_cost: 7.36, returns_accepted: true, return_days: 30, return_shipping_paid_by: "seller",
+  description: "A kettle for two cups.\nBoils in a minute.", category: ["Kitchen", "Kettles"], sku: "K-1", gtin: null, mpn: "KT100", images: ["https://shop.example.com/k.jpg"], rating: 4.5, ratings_count: 12, condition: "new", list_price: 39.99, specs: [{ name: "Color", value: "Black" }],
+  variants: [{ name: "Black", options: [{ name: "Color", value: "Black" }], price: 29.99, sku: "K-1", gtin: null, in_stock: true, url: "https://shop.example.com/p/1", image: null, selected: true }],
+  reason: null, credits_used: 1 };
 const RESOLVE = { request_id: "r-3", resolved: true, url: "https://merchant/x", retailer: "Walmart", credits_used: 1 };
 const PRODUCTS = { request_id: "r-5", search: { query: "Insignia Fire TV", market: "US", min_price: null, max_price: 200, max_results: 10 },
   about_listings: "listings holds listings that match the words you searched for, cheapest first.",
@@ -138,7 +141,9 @@ test("search and extract send the objective only when it is given", async () => 
 });
 
 test("extract and resolve", async () => {
-  assert.equal((await client().extract("https://shop.example.com/p/1", { market: "US" })).title, "Kettle");
+  const read = await client().extract("https://shop.example.com/p/1", { market: "US" });
+  assert.deepEqual(read, READ);    // as the API sent it
+  assert.equal(read.variants?.[0]?.options[0]?.value, "Black");
   assert.deepEqual(seen.at(-1)!.body, { url: "https://shop.example.com/p/1", market: "US" });
   assert.equal((await client().resolve("abc")).retailer, "Walmart");
   assert.equal(seen.at(-1)!.path, "/v1/resolve");

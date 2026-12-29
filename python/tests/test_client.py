@@ -21,7 +21,10 @@ SEARCH = {"request_id": "r-1", "search": {"url": "https://shop.example.com/p/1",
           "next_steps": [{"label": "Find pre-owned", "tool": "find_cheaper", "arguments": {"url": "https://shop.example.com/p/1", "market": "US", "condition": "used"}, "choose": None}],
           "credits_used": 10}
 READ = {"request_id": "r-2", "is_product_page": True, "url": "https://shop.example.com/p/1", "market": "US", "title": "Kettle", "image": None,
-        "price": 29.99, "currency": "USD", "brand": "Acme", "in_stock": True, "retailer": "eBay", "coupon": "$5 coupon", "promo_code": "SHOPNOW15", "shipping_cost": 7.36, "returns_accepted": True, "return_days": 30, "return_shipping_paid_by": "seller", "reason": None, "credits_used": 1}
+        "price": 29.99, "currency": "USD", "brand": "Acme", "in_stock": True, "retailer": "eBay", "coupon": "$5 coupon", "promo_code": "SHOPNOW15", "shipping_cost": 7.36, "returns_accepted": True, "return_days": 30, "return_shipping_paid_by": "seller",
+        "description": "A kettle for two cups.\nBoils in a minute.", "category": ["Kitchen", "Kettles"], "sku": "K-1", "gtin": None, "mpn": "KT100", "images": ["https://shop.example.com/k.jpg"], "rating": 4.5, "ratings_count": 12, "condition": "new", "list_price": 39.99, "specs": [{"name": "Color", "value": "Black"}],
+        "variants": [{"name": "Black", "options": [{"name": "Color", "value": "Black"}], "price": 29.99, "sku": "K-1", "gtin": None, "in_stock": True, "url": "https://shop.example.com/p/1", "image": None, "selected": True}],
+        "reason": None, "credits_used": 1}
 RESOLVE = {"request_id": "r-3", "resolved": True, "url": "https://merchant/x", "retailer": "Walmart", "credits_used": 1}
 PRODUCTS = {"request_id": "r-5", "search": {"query": "Insignia Fire TV", "market": "US", "min_price": None, "max_price": 200.0, "max_results": 10},
             "about_listings": "listings holds listings that match the words you searched for, cheapest first.",
@@ -180,7 +183,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(seen[-1][2], {"url": "https://shop.example.com/p/1"})
 
     def test_extract_and_resolve(self):
-        self.assertEqual(self.fc.extract("https://shop.example.com/p/1", market="US")["title"], "Kettle")
+        self.assertEqual(self.fc.extract("https://shop.example.com/p/1", market="US"), READ)    # as the API sent it, the variants too
         self.assertEqual(seen[-1][2], {"url": "https://shop.example.com/p/1", "market": "US"})
         self.assertEqual(self.fc.resolve("abc")["retailer"], "Walmart")
         self.assertEqual(seen[-1][0], "/v1/resolve")

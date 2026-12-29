@@ -102,6 +102,14 @@ def test_read_product_page(server):
     answer = tools(server)["read_product_page"].invoke({"url": "https://shop.example.com/p/1", "objective": WANT, "market": "US"})
     assert server.seen[-1][0] == "/v1/extract"
     assert server.seen[-1][2] == {"url": "https://shop.example.com/p/1", "market": "US", "objective": WANT}
+    # The API's answer, each variant in short as the MCP server's tool answers it; one without a name is left out.
+    assert answer == {**api.READ, **api.READ_MORE,
+                      "variants": [{"name": "Black", "price": 29.99, "in_stock": True, "selected": True}]}
+
+
+def test_read_product_page_before_the_api_answers_variants(server, monkeypatch):
+    monkeypatch.setattr(api, "READ_MORE", {})
+    answer = tools(server)["read_product_page"].invoke({"url": "https://shop.example.com/p/1", "objective": WANT})
     assert answer == api.READ
 
 

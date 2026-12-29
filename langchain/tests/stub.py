@@ -31,6 +31,15 @@ READ = {"request_id": "r-2", "is_product_page": True, "url": "https://shop.examp
         "title": "Kettle", "image": None, "price": 29.99, "currency": "USD", "brand": "Acme", "in_stock": True,
         "retailer": "eBay", "coupon": None, "promo_code": None, "shipping_cost": 7.36, "returns_accepted": True,
         "return_days": 30, "return_shipping_paid_by": "seller", "reason": None, "next_steps": [], "credits_used": 1}
+# More of the page, as the API answers it: read_product_page makes the variants shorter.
+READ_MORE = {"description": "A kettle for two cups.", "category": ["Kitchen", "Kettles"], "sku": "K-1", "gtin": None,
+             "mpn": "KT100", "images": ["https://shop.example.com/k.jpg"], "rating": 4.5, "ratings_count": 12,
+             "condition": "new", "list_price": 39.99, "specs": [{"name": "Color", "value": "Black"}],
+             "variants": [{"name": "Black", "options": [{"name": "Color", "value": "Black"}], "price": 29.99,
+                           "sku": "K-1", "gtin": None, "in_stock": True, "url": "https://shop.example.com/p/1",
+                           "image": None, "selected": True},
+                          {"name": None, "options": [], "price": None, "sku": "K-2", "gtin": None, "in_stock": None,
+                           "url": "https://shop.example.com/p/2", "image": None, "selected": False}]}
 RESOLVE = {"request_id": "r-3", "resolved": True, "url": "https://merchant/x", "retailer": "Walmart", "credits_used": 1}
 PRODUCTS = {"request_id": "r-5",
             "search": {"query": "Insignia Fire TV", "market": "US", "min_price": None, "max_price": 200.0, "max_results": 10},
@@ -69,7 +78,7 @@ class Stub:
                     if set(body) == {"rating"}:
                         return self._send(400, _error("invalid_request", "Send the rating and at least one other field."))
                     return self._send(200, FEEDBACK)
-                answers = {"/v1/search": SEARCH, "/v1/extract": READ, "/v1/resolve": RESOLVE,
+                answers = {"/v1/search": SEARCH, "/v1/extract": {**READ, **READ_MORE}, "/v1/resolve": RESOLVE,
                            "/v1/products/search": PRODUCTS}
                 if self.path in answers:
                     return self._send(200, answers[self.path])
